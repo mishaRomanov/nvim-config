@@ -56,11 +56,11 @@ return {
       { ":", "<cmd>FineCmdline<cr>", nil },
     },
   },
-  -- Some useful go stuff.
-  {
-    "fatih/vim-go",
-    lazy = false,
-  },
+  -- -- Some useful go stuff.
+  -- {
+  --   "fatih/vim-go",
+  --   lazy = false,
+  -- },
   {
     "simrat39/rust-tools.nvim",
     lazy = false,
@@ -154,5 +154,39 @@ return {
   {
     "sebdah/vim-delve",
     lazy = false,
+  },
+  {
+    "nvim-treesitter/nvim-treesitter",
+    branch = "main",
+    lazy = false,
+    build = ":TSUpdate",
+
+    config = function()
+      local treesitter = require "nvim-treesitter"
+
+      local languages = {
+        "rust",
+        "go",
+        "gomod",
+        "gosum",
+        "gowork",
+        "zig",
+        "python",
+      }
+
+      treesitter.install(languages)
+
+      vim.api.nvim_create_autocmd("FileType", {
+        group = vim.api.nvim_create_augroup("TreesitterSetup", { clear = true }),
+        pattern = languages,
+        callback = function(event)
+          -- Подсветка синтаксиса
+          pcall(vim.treesitter.start, event.buf)
+
+          -- Автоматические отступы
+          vim.bo[event.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+        end,
+      })
+    end,
   },
 }
